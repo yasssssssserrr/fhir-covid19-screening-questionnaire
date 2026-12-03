@@ -1,7 +1,7 @@
 {
   "resourceType": "QuestionnaireResponse",
   "id": "covid19-screening-erika-gruenlich",
-  "questionnaire": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/Questionnaire/covid19-screening-kinder|2.0.0",
+  "questionnaire": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/Questionnaire/covid19-screening-kinder|2.1.0",
   "status": "completed",
   "subject": {
     "reference": "Patient/erika-gruenlich"
@@ -20,7 +20,7 @@
       "item": [ {
         "linkId": "begleitperson.kontaktdaten.nachname",
         "answer": [ {
-          "valueString": "Grünlich, geb. Buddenbrook"
+          "valueString": "Grünlich"
         } ]
       }, {
         "linkId": "begleitperson.kontaktdaten.vorname",

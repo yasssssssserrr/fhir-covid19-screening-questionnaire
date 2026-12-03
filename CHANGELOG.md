@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.1.0] – 2026-12-03
+
+### Added
+
+- **SDC pre-population**: the Questionnaire declares the child (`patient`) and the parent (`user`, a RelatedPerson) as `launchContext`; `initialExpression` (FHIRPath) fills in names, birth dates, phone and address from them. `Sdc.populate` evaluates the expressions with HAPI's FHIRPath engine, and the example response is built that way.
+- **SDC observation extraction**: the child's symptoms (LOINC `75325-1`) and the contact question (LOINC `99348-5`) carry `item.code` and `observationExtract`. The example case now contains four Observations extracted from the response (`derivedFrom` points back to it).
+- **FHIR R4**: every resource is also available as R4, converted with HAPI's `VersionConvertorFactory_40_50` and validated against R4. `exec:java -Dexec.args="<server> R4"` uploads to an R4 server; the R4 files are in `examples/r4/`.
+- **Rendered form**: [live demo](https://yasssssssserrr.github.io/fhir-covid19-screening-questionnaire/) on GitHub Pages, rendered by LHC-Forms, showing the completed example, the SDC pre-population and the blank form. Its data file is generated from the Java model and checked by a test.
+- `docker-compose.yml` for a local HAPI FHIR server, Dependabot for Maven and GitHub Actions.
+
+### Changed
+
+- The default server is now `http://localhost:8080/fhir/`; the course server (IMI Lübeck) is reachable only from the university network.
+- The response is assembled along the questionnaire's structure (`Sdc.responseItems`), which rejects answers to unknown questions and follow-ups without their question.
+- The mother's name is marked `official`, so pre-population picks it rather than the maiden name. The contact data therefore say "Grünlich" instead of "Grünlich, geb. Buddenbrook".
+- Package `de.ibourk.fhir.screening` instead of `org.example`.
+- CI uploads to both a HAPI FHIR R5 and an R4 server and also checks the extracted Observations.
+
 ## [2.0.0] – 2026-12-03
 
 Rework after the course review of the submitted version. Breaking for existing responses: linkIds and answer types changed.
@@ -29,5 +47,6 @@ Rework after the course review of the submitted version. Breaking for existing r
 
 Version as submitted for MedDatInt (CS4360).
 
+[2.1.0]: https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/tree/v1.0.0

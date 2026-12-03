@@ -1,0 +1,349 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "covid19-screening-kinder",
+  "language": "de-DE",
+  "extension": [ {
+    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-launchContext",
+    "extension": [ {
+      "url": "name",
+      "valueCoding": {
+        "system": "http://hl7.org/fhir/uv/sdc/CodeSystem/launchContext",
+        "code": "patient"
+      }
+    }, {
+      "url": "type",
+      "valueCode": "Patient"
+    }, {
+      "url": "description",
+      "valueString": "Das Kind, für das der Fragebogen ausgefüllt wird"
+    } ]
+  }, {
+    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-launchContext",
+    "extension": [ {
+      "url": "name",
+      "valueCoding": {
+        "system": "http://hl7.org/fhir/uv/sdc/CodeSystem/launchContext",
+        "code": "user"
+      }
+    }, {
+      "url": "type",
+      "valueCode": "RelatedPerson"
+    }, {
+      "url": "description",
+      "valueString": "Das begleitende Elternteil, das den Fragebogen ausfüllt"
+    } ]
+  } ],
+  "url": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/Questionnaire/covid19-screening-kinder",
+  "version": "2.1.0",
+  "name": "COVID19ScreeningKinder",
+  "title": "Kinder-Fragebogen zur Erfassung des Risikos der Infektion mit SARS CoV-2",
+  "status": "active",
+  "subjectType": [ "Patient" ],
+  "date": "2026-12-03",
+  "publisher": "Gruppe C, MedDatInt WS 2025/26",
+  "description": "Digitale Fassung des UKSH-Kinder-Fragebogens zur Erfassung des Risikos einer Infektion mit SARS-CoV-2 („Corona-Virus“) vor stationärer Aufnahme oder ambulanten Besuchen am UKSH (Formularversion 001/07.2020). Das begleitende Elternteil beantwortet je vier Fragen zu sich selbst und zum Kind (Beschwerden, Kontakt zu bestätigten Fällen, Quarantäne, Reisen) und bestätigt die Angaben. Vorlage: [UKSH-Patientenfragebogen](https://www.uksh.de/uksh_media/Corona/Patientenfragebogen_zur_Erfassung_des_Risikos_der_Infektion_mit_SARS_CoV_2_vor_station%C3%A4rer_Aufnahme_oder_ambulanten_Besuchen_am_UKSH_20210126-p-526218.docx).",
+  "purpose": "Einschätzung des SARS-CoV-2-Infektionsrisikos von Kind und Begleitperson vor dem Klinikbesuch.",
+  "copyright": "Fragebogeninhalt: UKSH – Universitätsklinikum Schleswig-Holstein.",
+  "code": [ {
+    "system": "http://loinc.org",
+    "code": "99357-6",
+    "display": "COVID-19 health questions panel"
+  } ],
+  "item": [ {
+    "linkId": "begleitperson",
+    "text": "Abfrage begleitendes Elternteil",
+    "type": "group",
+    "required": true,
+    "item": [ {
+      "linkId": "begleitperson.kontaktdaten",
+      "text": "Kontaktdaten Begleitperson",
+      "type": "group",
+      "required": true,
+      "item": [ {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.name.where(use = 'official').family.first()"
+          }
+        } ],
+        "linkId": "begleitperson.kontaktdaten.nachname",
+        "text": "Name",
+        "type": "string",
+        "required": true
+      }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.name.where(use = 'official').given.first()"
+          }
+        } ],
+        "linkId": "begleitperson.kontaktdaten.vorname",
+        "text": "Vorname",
+        "type": "string",
+        "required": true
+      }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.birthDate"
+          }
+        } ],
+        "linkId": "begleitperson.kontaktdaten.geburtsdatum",
+        "text": "Geburtsdatum",
+        "type": "date",
+        "required": true
+      }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.telecom.where(system = 'phone').value.first()"
+          }
+        } ],
+        "linkId": "begleitperson.kontaktdaten.telefon",
+        "text": "Telefonnummer",
+        "type": "string",
+        "required": true
+      }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.address.first().postalCode + ' ' + %user.address.first().city"
+          }
+        } ],
+        "linkId": "begleitperson.kontaktdaten.plz-ort",
+        "text": "PLZ/Ort",
+        "type": "string",
+        "required": true
+      }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.address.first().line.first()"
+          }
+        } ],
+        "linkId": "begleitperson.kontaktdaten.strasse-hausnummer",
+        "text": "Straße/Hausnummer",
+        "type": "string",
+        "required": true
+      } ]
+    }, {
+      "linkId": "begleitperson.beschwerden",
+      "prefix": "1.",
+      "text": "Haben bzw. hatten Sie in den letzten 14 Tagen neu aufgetretene Beschwerden?",
+      "type": "boolean",
+      "required": true,
+      "item": [ {
+        "linkId": "begleitperson.beschwerden.symptome",
+        "code": [ {
+          "system": "http://loinc.org",
+          "code": "75325-1",
+          "display": "Symptom"
+        } ],
+        "text": "Welche Beschwerden?",
+        "type": "choice",
+        "enableWhen": [ {
+          "question": "begleitperson.beschwerden",
+          "operator": "=",
+          "answerBoolean": true
+        } ],
+        "required": true,
+        "repeats": true,
+        "answerValueSet": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/covid19-symptome-erwachsene"
+      }, {
+        "linkId": "begleitperson.beschwerden.seit",
+        "text": "Seit wann fühlen Sie sich krank?",
+        "type": "string",
+        "enableWhen": [ {
+          "question": "begleitperson.beschwerden",
+          "operator": "=",
+          "answerBoolean": true
+        } ],
+        "required": false
+      } ]
+    }, {
+      "linkId": "begleitperson.covid-kontakt",
+      "code": [ {
+        "system": "http://loinc.org",
+        "code": "99348-5",
+        "display": "Have you been in close contact with anyone with COVID-19 in the last two weeks?"
+      } ],
+      "prefix": "2.",
+      "text": "Hatten Sie in den letzten 14 Tagen einen persönlichen Kontakt (z.B. Gespräch, Umarmung) mit einer Person von der Sie wissen, dass das Coronavirus sicher in einem Labor nachgewiesen wurde?",
+      "type": "boolean",
+      "required": true
+    }, {
+      "linkId": "begleitperson.quarantaene",
+      "prefix": "3.",
+      "text": "Befinden Sie sich derzeit in einer angeordneten Quarantäne?",
+      "type": "boolean",
+      "required": true
+    }, {
+      "linkId": "begleitperson.reise",
+      "prefix": "4.",
+      "text": "Waren Sie in den letzten 2 Wochen verreist?",
+      "type": "boolean",
+      "required": true,
+      "item": [ {
+        "linkId": "begleitperson.reise.ziel",
+        "text": "Welches Land/Bundesland?",
+        "type": "open-choice",
+        "enableWhen": [ {
+          "question": "begleitperson.reise",
+          "operator": "=",
+          "answerBoolean": true
+        } ],
+        "required": true,
+        "repeats": true,
+        "answerValueSet": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/reiseziele"
+      } ]
+    } ]
+  }, {
+    "linkId": "kind",
+    "text": "Abfrage Kind",
+    "type": "group",
+    "required": true,
+    "item": [ {
+      "linkId": "kind.identifikation",
+      "text": "Identifikation Kind",
+      "type": "group",
+      "required": true,
+      "item": [ {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.name.first().family"
+          }
+        } ],
+        "linkId": "kind.identifikation.nachname",
+        "text": "Name",
+        "type": "string",
+        "required": true
+      }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.name.first().given.first()"
+          }
+        } ],
+        "linkId": "kind.identifikation.vorname",
+        "text": "Vorname",
+        "type": "string",
+        "required": true
+      }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate"
+          }
+        } ],
+        "linkId": "kind.identifikation.geburtsdatum",
+        "text": "Geburtsdatum",
+        "type": "date",
+        "required": true
+      } ]
+    }, {
+      "linkId": "kind.beschwerden",
+      "prefix": "1.",
+      "text": "Hat bzw. hatte Ihr Kind in den letzten 14 Tagen neu aufgetretene Beschwerden?",
+      "type": "boolean",
+      "required": true,
+      "item": [ {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+          "valueBoolean": true
+        } ],
+        "linkId": "kind.beschwerden.symptome",
+        "code": [ {
+          "system": "http://loinc.org",
+          "code": "75325-1",
+          "display": "Symptom"
+        } ],
+        "text": "Welche Beschwerden?",
+        "type": "choice",
+        "enableWhen": [ {
+          "question": "kind.beschwerden",
+          "operator": "=",
+          "answerBoolean": true
+        } ],
+        "required": true,
+        "repeats": true,
+        "answerValueSet": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/covid19-symptome-kind"
+      }, {
+        "linkId": "kind.beschwerden.seit",
+        "text": "Seit wann fühlt es sich krank?",
+        "type": "string",
+        "enableWhen": [ {
+          "question": "kind.beschwerden",
+          "operator": "=",
+          "answerBoolean": true
+        } ],
+        "required": false
+      } ]
+    }, {
+      "extension": [ {
+        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+        "valueBoolean": true
+      } ],
+      "linkId": "kind.covid-kontakt",
+      "code": [ {
+        "system": "http://loinc.org",
+        "code": "99348-5",
+        "display": "Have you been in close contact with anyone with COVID-19 in the last two weeks?"
+      } ],
+      "prefix": "2.",
+      "text": "Hatte Ihr Kind in den letzten 14 Tagen einen persönlichen Kontakt (z.B. Gespräch, Umarmung) mit einer Person von der Sie wissen, dass das Coronavirus sicher in einem Labor nachgewiesen wurde?",
+      "type": "boolean",
+      "required": true
+    }, {
+      "linkId": "kind.quarantaene",
+      "prefix": "3.",
+      "text": "Befindet sich Ihr Kind derzeit in einer angeordneten Quarantäne?",
+      "type": "boolean",
+      "required": true
+    }, {
+      "linkId": "kind.reise",
+      "prefix": "4.",
+      "text": "War Ihr Kind in den letzten 2 Wochen verreist?",
+      "type": "boolean",
+      "required": true,
+      "item": [ {
+        "linkId": "kind.reise.ziel",
+        "text": "Welches Land/Bundesland?",
+        "type": "open-choice",
+        "enableWhen": [ {
+          "question": "kind.reise",
+          "operator": "=",
+          "answerBoolean": true
+        } ],
+        "required": true,
+        "repeats": true,
+        "answerValueSet": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/reiseziele"
+      } ]
+    } ]
+  }, {
+    "linkId": "unterschrift",
+    "text": "Rechtliche Bestätigung",
+    "type": "group",
+    "required": true,
+    "item": [ {
+      "linkId": "unterschrift.ort-datum",
+      "text": "Ort/Datum",
+      "type": "string",
+      "required": true
+    }, {
+      "linkId": "unterschrift.bestaetigung",
+      "text": "Ich bestätige, dass alle Angaben wahrheitsgemäß sind und mir die rechtlichen Konsequenzen falscher Angaben bewusst sind.",
+      "type": "boolean",
+      "required": true
+    } ]
+  } ]
+}

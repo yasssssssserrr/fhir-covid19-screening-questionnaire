@@ -12,6 +12,7 @@
     } ]
   } ],
   "name": [ {
+    "use": "official",
     "family": "Grünlich",
     "given": [ "Antonie" ]
   }, {

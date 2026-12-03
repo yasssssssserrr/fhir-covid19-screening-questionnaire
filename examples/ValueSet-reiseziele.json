@@ -3,7 +3,7 @@
   "id": "reiseziele",
   "language": "de-DE",
   "url": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/reiseziele",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "Reiseziele",
   "title": "Reiseziele (Länder und Bundesländer)",
   "status": "active",

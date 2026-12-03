@@ -1,0 +1,9 @@
+# Local HAPI FHIR server to try the program: docker compose up
+# R4 instead of R5: FHIR_VERSION=R4 docker compose up
+services:
+  fhir:
+    image: hapiproject/hapi:latest
+    environment:
+      hapi.fhir.fhir_version: ${FHIR_VERSION:-R5}
+    ports:
+      - "8080:8080"

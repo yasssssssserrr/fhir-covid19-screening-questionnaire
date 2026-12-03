@@ -6,7 +6,7 @@
 
     <groupId>de.ibourk</groupId>
     <artifactId>fhir-covid19-screening-questionnaire</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <name>FHIR COVID-19 Screening Questionnaire</name>
     <description>UKSH children's SARS-CoV-2 risk questionnaire modelled with HL7 FHIR R5 and HAPI FHIR</description>
 
@@ -29,26 +29,41 @@
             <version>${hapi.fhir.version}</version>
         </dependency>
         <dependency>
+            <groupId>ca.uhn.hapi.fhir</groupId>
+            <artifactId>hapi-fhir-structures-r4</artifactId>
+            <version>${hapi.fhir.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ca.uhn.hapi.fhir</groupId>
+            <artifactId>hapi-fhir-converter</artifactId>
+            <version>${hapi.fhir.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
             <version>2.0.16</version>
             <scope>runtime</scope>
         </dependency>
+        <!-- HAPI's FHIRPath engine (SDC initialExpression) lives in the validation module and needs the R5
+             definitions and a cache at runtime; the tests also use the module's instance validator -->
         <dependency>
             <groupId>ca.uhn.hapi.fhir</groupId>
             <artifactId>hapi-fhir-validation</artifactId>
             <version>${hapi.fhir.version}</version>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>ca.uhn.hapi.fhir</groupId>
             <artifactId>hapi-fhir-validation-resources-r5</artifactId>
             <version>${hapi.fhir.version}</version>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>ca.uhn.hapi.fhir</groupId>
             <artifactId>hapi-fhir-caching-caffeine</artifactId>
+            <version>${hapi.fhir.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ca.uhn.hapi.fhir</groupId>
+            <artifactId>hapi-fhir-validation-resources-r4</artifactId>
             <version>${hapi.fhir.version}</version>
             <scope>test</scope>
         </dependency>
