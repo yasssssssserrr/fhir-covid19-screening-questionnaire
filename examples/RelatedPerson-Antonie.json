@@ -1,0 +1,25 @@
+{
+  "resourceType": "RelatedPerson",
+  "id": "474",
+  "meta": {
+    "versionId": "1",
+    "lastUpdated": "2025-12-07T23:34:31.792+00:00"
+  },
+  "patient": {
+    "reference": "Patient/473"
+  },
+  "name": [
+    {
+      "family": "Grünlich",
+      "given": [
+        "Antonie"
+      ]
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "(0451) 122-41"
+    }
+  ]
+}
