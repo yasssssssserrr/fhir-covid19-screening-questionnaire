@@ -10,7 +10,7 @@ A paper clinical form turned into interoperable HL7 FHIR R5 resources with HAPI 
 
 The source is the UKSH (Universitätsklinikum Schleswig-Holstein) *Kinder-Fragebogen zur Erfassung des Risikos der Infektion mit SARS CoV-2*: a COVID-19 risk screening that a parent fills in before their child is admitted or seen as an outpatient. This project models the blank form as a FHIR `Questionnaire` with coded answers bound to `ValueSet`s, fills it in for a sample patient as a `QuestionnaireResponse`, and records the parent's signature as a `Provenance`.
 
-Built as the FHIR project for *Medizinische Datenintegration* (CS4360), M.Sc. Medical Informatics, Universität zu Lübeck, winter term 2025/26. Version 2.0.0 reworks the model after the course review, see the [changelog](CHANGELOG.md). The version as submitted is tagged [`v1.0.0`](https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/tree/v1.0.0).
+Built as the FHIR project for *Medizinische Datenintegration* (CS4360), M.Sc. Medical Informatics, Universität zu Lübeck, winter term 2025/26.
 
 ## What it does
 
