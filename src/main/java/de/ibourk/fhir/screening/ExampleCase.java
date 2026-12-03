@@ -1,4 +1,4 @@
-package org.example;
+package de.ibourk.fhir.screening;
 
 import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CodeableConcept;
@@ -22,10 +22,10 @@ import org.hl7.fhir.r5.model.StringType;
 
 import java.util.List;
 
-import static org.example.Covid19ScreeningQuestionnaire.ISO_3166_2;
-import static org.example.Covid19ScreeningQuestionnaire.QUESTIONNAIRE_URL;
-import static org.example.Covid19ScreeningQuestionnaire.SNOMED;
-import static org.example.Covid19ScreeningQuestionnaire.VERSION;
+import static de.ibourk.fhir.screening.Covid19ScreeningQuestionnaire.ISO_3166_2;
+import static de.ibourk.fhir.screening.Covid19ScreeningQuestionnaire.QUESTIONNAIRE_URL;
+import static de.ibourk.fhir.screening.Covid19ScreeningQuestionnaire.SNOMED;
+import static de.ibourk.fhir.screening.Covid19ScreeningQuestionnaire.VERSION;
 
 /**
  * Beispielfall: Antonie Grünlich füllt den Fragebogen für ihre Tochter Erika aus und unterschreibt ihn.

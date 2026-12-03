@@ -101,7 +101,7 @@ All personal data is fictional: Erika Grünlich and her mother Antonie (née Bud
 
 ## Tests
 
-[`Covid19ScreeningQuestionnaireTest`](src/test/java/org/example/Covid19ScreeningQuestionnaireTest.java) runs without a network connection and checks that:
+[`Covid19ScreeningQuestionnaireTest`](src/test/java/de/ibourk/fhir/screening/Covid19ScreeningQuestionnaireTest.java) runs without a network connection and checks that:
 
 - the questionnaire has its three sections and every `linkId` is unique,
 - `description` is set, no item uses `answerOption`, and every coded question is bound to one of the project's ValueSets,
@@ -114,10 +114,10 @@ CI runs the tests on every push and pull request. A second job starts a HAPI FHI
 ## Project structure
 
 ```text
-├── src/main/java/org/example/
+├── src/main/java/de/ibourk/fhir/screening/
 │   ├── Covid19ScreeningQuestionnaire.java   Questionnaire, ValueSets, upload
 │   └── ExampleCase.java                     sample patient, mother, response, signature
-├── src/test/java/org/example/Covid19ScreeningQuestionnaireTest.java
+├── src/test/java/de/ibourk/fhir/screening/Covid19ScreeningQuestionnaireTest.java
 ├── examples/                                generated resources
 ├── CHANGELOG.md
 └── .github/workflows/ci.yml
