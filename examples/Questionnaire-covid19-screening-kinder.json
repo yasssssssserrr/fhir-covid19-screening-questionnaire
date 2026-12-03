@@ -2,8 +2,39 @@
   "resourceType": "Questionnaire",
   "id": "covid19-screening-kinder",
   "language": "de-DE",
+  "extension": [ {
+    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-launchContext",
+    "extension": [ {
+      "url": "name",
+      "valueCoding": {
+        "system": "http://hl7.org/fhir/uv/sdc/CodeSystem/launchContext",
+        "code": "patient"
+      }
+    }, {
+      "url": "type",
+      "valueCode": "Patient"
+    }, {
+      "url": "description",
+      "valueString": "Das Kind, für das der Fragebogen ausgefüllt wird"
+    } ]
+  }, {
+    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-launchContext",
+    "extension": [ {
+      "url": "name",
+      "valueCoding": {
+        "system": "http://hl7.org/fhir/uv/sdc/CodeSystem/launchContext",
+        "code": "user"
+      }
+    }, {
+      "url": "type",
+      "valueCode": "RelatedPerson"
+    }, {
+      "url": "description",
+      "valueString": "Das begleitende Elternteil, das den Fragebogen ausfüllt"
+    } ]
+  } ],
   "url": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/Questionnaire/covid19-screening-kinder",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "COVID19ScreeningKinder",
   "title": "Kinder-Fragebogen zur Erfassung des Risikos der Infektion mit SARS CoV-2",
   "status": "active",
@@ -29,31 +60,73 @@
       "type": "group",
       "required": true,
       "item": [ {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.name.where(use = 'official').family.first()"
+          }
+        } ],
         "linkId": "begleitperson.kontaktdaten.nachname",
         "text": "Name",
         "type": "string",
         "required": true
       }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.name.where(use = 'official').given.first()"
+          }
+        } ],
         "linkId": "begleitperson.kontaktdaten.vorname",
         "text": "Vorname",
         "type": "string",
         "required": true
       }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.birthDate"
+          }
+        } ],
         "linkId": "begleitperson.kontaktdaten.geburtsdatum",
         "text": "Geburtsdatum",
         "type": "date",
         "required": true
       }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.telecom.where(system = 'phone').value.first()"
+          }
+        } ],
         "linkId": "begleitperson.kontaktdaten.telefon",
         "text": "Telefonnummer",
         "type": "string",
         "required": true
       }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.address.first().postalCode + ' ' + %user.address.first().city"
+          }
+        } ],
         "linkId": "begleitperson.kontaktdaten.plz-ort",
         "text": "PLZ/Ort",
         "type": "string",
         "required": true
       }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%user.address.first().line.first()"
+          }
+        } ],
         "linkId": "begleitperson.kontaktdaten.strasse-hausnummer",
         "text": "Straße/Hausnummer",
         "type": "string",
@@ -67,6 +140,11 @@
       "required": true,
       "item": [ {
         "linkId": "begleitperson.beschwerden.symptome",
+        "code": [ {
+          "system": "http://loinc.org",
+          "code": "75325-1",
+          "display": "Symptom"
+        } ],
         "text": "Welche Beschwerden?",
         "type": "coding",
         "enableWhen": [ {
@@ -90,6 +168,11 @@
       } ]
     }, {
       "linkId": "begleitperson.covid-kontakt",
+      "code": [ {
+        "system": "http://loinc.org",
+        "code": "99348-5",
+        "display": "Have you been in close contact with anyone with COVID-19 in the last two weeks?"
+      } ],
       "prefix": "2.",
       "text": "Hatten Sie in den letzten 14 Tagen einen persönlichen Kontakt (z.B. Gespräch, Umarmung) mit einer Person von der Sie wissen, dass das Coronavirus sicher in einem Labor nachgewiesen wurde?",
       "type": "boolean",
@@ -132,16 +215,37 @@
       "type": "group",
       "required": true,
       "item": [ {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.name.first().family"
+          }
+        } ],
         "linkId": "kind.identifikation.nachname",
         "text": "Name",
         "type": "string",
         "required": true
       }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.name.first().given.first()"
+          }
+        } ],
         "linkId": "kind.identifikation.vorname",
         "text": "Vorname",
         "type": "string",
         "required": true
       }, {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate"
+          }
+        } ],
         "linkId": "kind.identifikation.geburtsdatum",
         "text": "Geburtsdatum",
         "type": "date",
@@ -154,7 +258,16 @@
       "type": "boolean",
       "required": true,
       "item": [ {
+        "extension": [ {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+          "valueBoolean": true
+        } ],
         "linkId": "kind.beschwerden.symptome",
+        "code": [ {
+          "system": "http://loinc.org",
+          "code": "75325-1",
+          "display": "Symptom"
+        } ],
         "text": "Welche Beschwerden?",
         "type": "coding",
         "enableWhen": [ {
@@ -177,7 +290,16 @@
         "required": false
       } ]
     }, {
+      "extension": [ {
+        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+        "valueBoolean": true
+      } ],
       "linkId": "kind.covid-kontakt",
+      "code": [ {
+        "system": "http://loinc.org",
+        "code": "99348-5",
+        "display": "Have you been in close contact with anyone with COVID-19 in the last two weeks?"
+      } ],
       "prefix": "2.",
       "text": "Hatte Ihr Kind in den letzten 14 Tagen einen persönlichen Kontakt (z.B. Gespräch, Umarmung) mit einer Person von der Sie wissen, dass das Coronavirus sicher in einem Labor nachgewiesen wurde?",
       "type": "boolean",

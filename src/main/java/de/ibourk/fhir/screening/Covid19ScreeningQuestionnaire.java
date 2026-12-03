@@ -2,21 +2,28 @@ package de.ibourk.fhir.screening;
 
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
+import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_50;
+import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r5.model.BooleanType;
+import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.DateTimeType;
 import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
+import org.hl7.fhir.r5.model.Expression;
+import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.Questionnaire;
 import org.hl7.fhir.r5.model.Questionnaire.QuestionnaireAnswerConstraint;
 import org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemComponent;
 import org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemOperator;
 import org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemType;
 import org.hl7.fhir.r5.model.Resource;
+import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.ValueSet;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import static org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemType.BOOLEAN;
@@ -33,8 +40,8 @@ import static org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemType.STRING;
  */
 public final class Covid19ScreeningQuestionnaire {
 
-    static final String DEFAULT_SERVER = "https://blaze.imi.uni-luebeck.de/fhir/";
-    static final String VERSION = "2.0.0";
+    static final String DEFAULT_SERVER = "http://localhost:8080/fhir/";
+    static final String VERSION = "2.1.0";
 
     static final String CANONICAL_BASE = "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/";
     static final String QUESTIONNAIRE_URL = CANONICAL_BASE + "Questionnaire/covid19-screening-kinder";
@@ -43,6 +50,7 @@ public final class Covid19ScreeningQuestionnaire {
     static final String VS_REISEZIELE = CANONICAL_BASE + "ValueSet/reiseziele";
 
     static final String SNOMED = "http://snomed.info/sct";
+    static final String LOINC = "http://loinc.org";
     static final String ISO_3166_2 = "urn:iso:std:iso:3166:-2";
     private static final String ISO_3166_1_ALPHA_2 = "http://hl7.org/fhir/ValueSet/iso3166-1-2";
 
@@ -88,7 +96,10 @@ public final class Covid19ScreeningQuestionnaire {
                 + "Angaben. Vorlage: [UKSH-Patientenfragebogen](" + UKSH_FORM + ").");
         q.setPurpose("Einschätzung des SARS-CoV-2-Infektionsrisikos von Kind und Begleitperson vor dem Klinikbesuch.");
         q.setCopyright("Fragebogeninhalt: UKSH – Universitätsklinikum Schleswig-Holstein.");
-        q.addCode(new Coding("http://loinc.org", "99357-6", "COVID-19 health questions panel"));
+        q.addCode(new Coding(LOINC, "99357-6", "COVID-19 health questions panel"));
+        // SDC: Kind und Begleitperson stehen beim Öffnen fest, ihre Stammdaten füllen den Bogen vor
+        q.addExtension(launchContext("patient", "Patient", "Das Kind, für das der Fragebogen ausgefüllt wird"));
+        q.addExtension(launchContext("user", "RelatedPerson", "Das begleitende Elternteil, das den Fragebogen ausfüllt"));
         q.addItem(section("begleitperson", "Abfrage begleitendes Elternteil", false));
         q.addItem(section("kind", "Abfrage Kind", true));
         q.addItem(item("unterschrift", "Rechtliche Bestätigung", GROUP, true)
@@ -124,14 +135,24 @@ public final class Covid19ScreeningQuestionnaire {
         return all;
     }
 
-    /** Lädt alle Ressourcen hoch. Optionales erstes Argument: FHIR-Server-Basis-URL. */
+    /** Dieselben Ressourcen als FHIR R4, umgewandelt mit dem Versionskonverter von HAPI FHIR. */
+    public static List<org.hl7.fhir.r4.model.Resource> allResourcesR4() {
+        return allResources().stream().map(VersionConvertorFactory_40_50::convertResource).toList();
+    }
+
+    /** Lädt alle Ressourcen hoch. Optionale Argumente: FHIR-Server-Basis-URL, FHIR-Version (R5 oder R4). */
     public static void main(String[] args) {
         String serverBase = args.length > 0 ? args[0] : DEFAULT_SERVER;
-        IGenericClient client = FhirContext.forR5().newRestfulGenericClient(serverBase);
+        String fhirVersion = args.length > 1 ? args[1].toUpperCase(Locale.ROOT) : "R5";
+        if (!fhirVersion.equals("R5") && !fhirVersion.equals("R4")) {
+            throw new IllegalArgumentException("FHIR version must be R5 or R4, not " + args[1]);
+        }
+        boolean r4 = fhirVersion.equals("R4");
+        IGenericClient client = (r4 ? FhirContext.forR4() : FhirContext.forR5()).newRestfulGenericClient(serverBase);
         // PUT mit festen IDs: ein erneuter Lauf aktualisiert die Ressourcen, statt Duplikate anzulegen
-        for (Resource resource : allResources()) {
+        for (IBaseResource resource : r4 ? allResourcesR4() : allResources()) {
             client.update().resource(resource).execute();
-            System.out.println("Gespeichert: " + resource.fhirType() + "/" + resource.getIdPart());
+            System.out.println("Gespeichert: " + resource.fhirType() + "/" + resource.getIdElement().getIdPart());
         }
     }
 
@@ -140,9 +161,9 @@ public final class Covid19ScreeningQuestionnaire {
                 ? "Hat bzw. hatte Ihr Kind in den letzten 14 Tagen neu aufgetretene Beschwerden?"
                 : "Haben bzw. hatten Sie in den letzten 14 Tagen neu aufgetretene Beschwerden?", BOOLEAN, true)
                 .setPrefix("1.");
-        beschwerden.addItem(onlyIfYes(beschwerden, item(id + ".beschwerden.symptome", "Welche Beschwerden?", CODING, true)
+        beschwerden.addItem(onlyIfYes(beschwerden, coded(item(id + ".beschwerden.symptome", "Welche Beschwerden?", CODING, true)
                 .setRepeats(true)
-                .setAnswerValueSet(kind ? VS_SYMPTOME_KIND : VS_SYMPTOME_ERWACHSENE)));
+                .setAnswerValueSet(kind ? VS_SYMPTOME_KIND : VS_SYMPTOME_ERWACHSENE), "75325-1", "Symptom", kind)));
         beschwerden.addItem(onlyIfYes(beschwerden, item(id + ".beschwerden.seit",
                 kind ? "Seit wann fühlt es sich krank?" : "Seit wann fühlen Sie sich krank?", STRING, false)));
 
@@ -159,10 +180,11 @@ public final class Covid19ScreeningQuestionnaire {
         return item(id, text, GROUP, true)
                 .addItem(kind ? identifikationKind() : kontaktdatenBegleitperson())
                 .addItem(beschwerden)
-                .addItem(item(id + ".covid-kontakt", (kind ? "Hatte Ihr Kind" : "Hatten Sie")
+                .addItem(coded(item(id + ".covid-kontakt", (kind ? "Hatte Ihr Kind" : "Hatten Sie")
                         + " in den letzten 14 Tagen einen persönlichen Kontakt (z.B. Gespräch, Umarmung) mit einer Person "
                         + "von der Sie wissen, dass das Coronavirus sicher in einem Labor nachgewiesen wurde?", BOOLEAN, true)
-                        .setPrefix("2."))
+                        .setPrefix("2."), "99348-5",
+                        "Have you been in close contact with anyone with COVID-19 in the last two weeks?", kind))
                 .addItem(item(id + ".quarantaene", kind
                         ? "Befindet sich Ihr Kind derzeit in einer angeordneten Quarantäne?"
                         : "Befinden Sie sich derzeit in einer angeordneten Quarantäne?", BOOLEAN, true)
@@ -173,20 +195,48 @@ public final class Covid19ScreeningQuestionnaire {
     private static QuestionnaireItemComponent kontaktdatenBegleitperson() {
         String g = "begleitperson.kontaktdaten";
         return item(g, "Kontaktdaten Begleitperson", GROUP, true)
-                .addItem(item(g + ".nachname", "Name", STRING, true))
-                .addItem(item(g + ".vorname", "Vorname", STRING, true))
-                .addItem(item(g + ".geburtsdatum", "Geburtsdatum", DATE, true))
-                .addItem(item(g + ".telefon", "Telefonnummer", STRING, true))
-                .addItem(item(g + ".plz-ort", "PLZ/Ort", STRING, true))
-                .addItem(item(g + ".strasse-hausnummer", "Straße/Hausnummer", STRING, true));
+                .addItem(prefill(item(g + ".nachname", "Name", STRING, true),
+                        "%user.name.where(use = 'official').family.first()"))
+                .addItem(prefill(item(g + ".vorname", "Vorname", STRING, true),
+                        "%user.name.where(use = 'official').given.first()"))
+                .addItem(prefill(item(g + ".geburtsdatum", "Geburtsdatum", DATE, true), "%user.birthDate"))
+                .addItem(prefill(item(g + ".telefon", "Telefonnummer", STRING, true),
+                        "%user.telecom.where(system = 'phone').value.first()"))
+                .addItem(prefill(item(g + ".plz-ort", "PLZ/Ort", STRING, true),
+                        "%user.address.first().postalCode + ' ' + %user.address.first().city"))
+                .addItem(prefill(item(g + ".strasse-hausnummer", "Straße/Hausnummer", STRING, true),
+                        "%user.address.first().line.first()"));
     }
 
     private static QuestionnaireItemComponent identifikationKind() {
         String g = "kind.identifikation";
         return item(g, "Identifikation Kind", GROUP, true)
-                .addItem(item(g + ".nachname", "Name", STRING, true))
-                .addItem(item(g + ".vorname", "Vorname", STRING, true))
-                .addItem(item(g + ".geburtsdatum", "Geburtsdatum", DATE, true));
+                .addItem(prefill(item(g + ".nachname", "Name", STRING, true), "%patient.name.first().family"))
+                .addItem(prefill(item(g + ".vorname", "Vorname", STRING, true), "%patient.name.first().given.first()"))
+                .addItem(prefill(item(g + ".geburtsdatum", "Geburtsdatum", DATE, true), "%patient.birthDate"));
+    }
+
+    /** SDC initialExpression: FHIRPath-Ausdruck, der die Antwort aus dem Launch-Kontext vorbelegt. */
+    private static QuestionnaireItemComponent prefill(QuestionnaireItemComponent item, String fhirPath) {
+        item.addExtension(Sdc.INITIAL_EXPRESSION, new Expression().setLanguage("text/fhirpath").setExpression(fhirPath));
+        return item;
+    }
+
+    /** LOINC-Code der Frage; nur Antworten zum Kind, dem Patienten, werden als Observation extrahiert. */
+    private static QuestionnaireItemComponent coded(QuestionnaireItemComponent item, String loinc, String display, boolean extract) {
+        item.addCode(new Coding(LOINC, loinc, display));
+        if (extract) {
+            item.addExtension(Sdc.OBSERVATION_EXTRACT, new BooleanType(true));
+        }
+        return item;
+    }
+
+    private static Extension launchContext(String name, String type, String description) {
+        Extension launchContext = new Extension(Sdc.LAUNCH_CONTEXT);
+        launchContext.addExtension("name", new Coding(Sdc.LAUNCH_CONTEXT_CODES, name, null));
+        launchContext.addExtension("type", new CodeType(type));
+        launchContext.addExtension("description", new StringType(description));
+        return launchContext;
     }
 
     private static QuestionnaireItemComponent item(String linkId, String text, QuestionnaireItemType type, boolean required) {

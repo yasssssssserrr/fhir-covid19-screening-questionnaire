@@ -3,7 +3,7 @@
   "id": "covid19-symptome-erwachsene",
   "language": "de-DE",
   "url": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/covid19-symptome-erwachsene",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "COVID19SymptomeErwachsene",
   "title": "COVID-19-Symptome Erwachsene",
   "status": "active",

@@ -19,13 +19,21 @@ jobs:
       - run: ./mvnw -B verify
 
   fhir-server:
-    name: Upload to a FHIR R5 server
+    name: Upload to a FHIR ${{ matrix.fhir }} server
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fhir: R5
+            major: '5'
+          - fhir: R4
+            major: '4'
     services:
       hapi:
         image: hapiproject/hapi:latest
         env:
-          hapi.fhir.fhir_version: R5
+          hapi.fhir.fhir_version: ${{ matrix.fhir }}
         ports:
           - 8080:8080
     env:
@@ -38,22 +46,23 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - name: Wait until the server answers as FHIR R5
+      - name: Wait until the server answers as FHIR ${{ matrix.fhir }}
         run: |
           for i in $(seq 60); do
             if curl -sf -H "Accept: application/fhir+json" "${FHIR}metadata" -o metadata.json \
-               && grep -q '"fhirVersion" *: *"5' metadata.json; then exit 0; fi
+               && grep -q '"fhirVersion" *: *"${{ matrix.major }}' metadata.json; then exit 0; fi
             sleep 5
           done
-          echo "No FHIR R5 server after 5 minutes"; exit 1
+          echo "No FHIR ${{ matrix.fhir }} server after 5 minutes"; exit 1
       - name: Upload all resources twice (PUT must not create duplicates)
         run: |
-          ./mvnw -B -q compile exec:java -Dexec.args="$FHIR"
-          ./mvnw -B -q exec:java -Dexec.args="$FHIR"
+          ./mvnw -B -q compile exec:java -Dexec.args="$FHIR ${{ matrix.fhir }}"
+          ./mvnw -B -q exec:java -Dexec.args="$FHIR ${{ matrix.fhir }}"
       - name: Check what the server stored
         run: |
           json() { curl -sf -H "Accept: application/fhir+json" "${FHIR}$1"; }
           test "$(json "Questionnaire?url=${CANONICAL}Questionnaire/covid19-screening-kinder&_summary=count" | jq .total)" = 1
           test "$(json "ValueSet?url=${CANONICAL}ValueSet/reiseziele&_summary=count" | jq .total)" = 1
+          test "$(json "Observation?subject=Patient/erika-gruenlich&_summary=count" | jq .total)" = 4
           json Provenance/signatur-covid19-screening-erika-gruenlich \
             | jq -e '.target[0].reference == "QuestionnaireResponse/covid19-screening-erika-gruenlich"'

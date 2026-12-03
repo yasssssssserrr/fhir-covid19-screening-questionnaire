@@ -12,15 +12,18 @@ import org.hl7.fhir.r5.model.HumanName.NameUse;
 import org.hl7.fhir.r5.model.InstantType;
 import org.hl7.fhir.r5.model.Patient;
 import org.hl7.fhir.r5.model.Provenance;
+import org.hl7.fhir.r5.model.Questionnaire;
 import org.hl7.fhir.r5.model.QuestionnaireResponse;
-import org.hl7.fhir.r5.model.QuestionnaireResponse.QuestionnaireResponseItemComponent;
 import org.hl7.fhir.r5.model.QuestionnaireResponse.QuestionnaireResponseStatus;
 import org.hl7.fhir.r5.model.Reference;
 import org.hl7.fhir.r5.model.RelatedPerson;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StringType;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static de.ibourk.fhir.screening.Covid19ScreeningQuestionnaire.ISO_3166_2;
 import static de.ibourk.fhir.screening.Covid19ScreeningQuestionnaire.QUESTIONNAIRE_URL;
@@ -41,9 +44,13 @@ final class ExampleCase {
     private ExampleCase() {
     }
 
-    /** Alle Ressourcen des Falls; referenzierte Ressourcen zuerst. */
+    /** Alle Ressourcen des Falls; referenzierte Ressourcen zuerst, danach die aus der Antwort extrahierten Observations. */
     static List<Resource> resources() {
-        return List.of(erika(), antonie(), response(), signature());
+        Questionnaire questionnaire = Covid19ScreeningQuestionnaire.createQuestionnaire();
+        QuestionnaireResponse response = response(questionnaire);
+        List<Resource> all = new ArrayList<>(List.of(erika(), antonie(), response, signature()));
+        all.addAll(Sdc.extractObservations(questionnaire, response));
+        return all;
     }
 
     static Patient erika() {
@@ -61,7 +68,7 @@ final class ExampleCase {
         antonie.setPatient(new Reference(ERIKA));
         antonie.addRelationship(new CodeableConcept(
                 new Coding("http://terminology.hl7.org/CodeSystem/v3-RoleCode", "MTH", "mother")));
-        antonie.addName().setFamily("Grünlich").addGiven("Antonie");
+        antonie.addName().setUse(NameUse.OFFICIAL).setFamily("Grünlich").addGiven("Antonie");
         antonie.addName().setUse(NameUse.MAIDEN).setFamily("Buddenbrook").addGiven("Antonie");
         antonie.setGender(AdministrativeGender.FEMALE);
         antonie.setBirthDateElement(new DateType("1827-08-06"));
@@ -70,7 +77,27 @@ final class ExampleCase {
         return antonie;
     }
 
-    static QuestionnaireResponse response() {
+    /** Die Stammdaten kommen per SDC-Vorausfüllung aus Patient und RelatedPerson, den Rest beantwortet Antonie. */
+    static QuestionnaireResponse response(Questionnaire questionnaire) {
+        Map<String, List<DataType>> answers = new HashMap<>(
+                Sdc.populate(questionnaire, Map.of("patient", erika(), "user", antonie())));
+        answers.put("begleitperson.beschwerden", List.of(new BooleanType(false)));
+        answers.put("begleitperson.covid-kontakt", List.of(new BooleanType(false)));
+        answers.put("begleitperson.quarantaene", List.of(new BooleanType(false)));
+        answers.put("begleitperson.reise", List.of(new BooleanType(true)));
+        answers.put("begleitperson.reise.ziel", List.of(new Coding(ISO_3166_2, "DE-MV", "Mecklenburg-Vorpommern")));
+        answers.put("kind.beschwerden", List.of(new BooleanType(true)));
+        answers.put("kind.beschwerden.symptome", List.of(
+                new Coding(SNOMED, "50219008", "Heiserkeit"),
+                new Coding(SNOMED, "386661006", "Fieber"),
+                new Coding(SNOMED, "21522001", "Bauchschmerz")));
+        answers.put("kind.beschwerden.seit", List.of(new StringType("Seit ihrem Geburtstag")));
+        answers.put("kind.covid-kontakt", List.of(new BooleanType(true)));
+        answers.put("kind.quarantaene", List.of(new BooleanType(true)));
+        answers.put("kind.reise", List.of(new BooleanType(false)));
+        answers.put("unterschrift.ort-datum", List.of(new StringType("Lübeck, 16.11.1852")));
+        answers.put("unterschrift.bestaetigung", List.of(new BooleanType(true)));
+
         QuestionnaireResponse response = new QuestionnaireResponse();
         response.setId(idOf(RESPONSE));
         response.setQuestionnaire(QUESTIONNAIRE_URL + "|" + VERSION);
@@ -79,7 +106,7 @@ final class ExampleCase {
         response.setAuthor(new Reference(ANTONIE));
         response.setSource(new Reference(ANTONIE));
         response.setAuthoredElement(new DateTimeType(SIGNED_AT));
-        response.addItem(begleitperson()).addItem(kind()).addItem(unterschrift());
+        response.setItem(Sdc.responseItems(questionnaire, answers));
         return response;
     }
 
@@ -98,60 +125,6 @@ final class ExampleCase {
                 .setWhenElement(new InstantType(SIGNED_AT))
                 .setWho(new Reference(ANTONIE));
         return provenance;
-    }
-
-    private static QuestionnaireResponseItemComponent begleitperson() {
-        QuestionnaireResponseItemComponent reise = answer("begleitperson.reise", new BooleanType(true));
-        reise.getAnswerFirstRep().addItem(answer("begleitperson.reise.ziel",
-                new Coding(ISO_3166_2, "DE-MV", "Mecklenburg-Vorpommern")));
-
-        return answer("begleitperson")
-                .addItem(answer("begleitperson.kontaktdaten")
-                        .addItem(answer("begleitperson.kontaktdaten.nachname", new StringType("Grünlich, geb. Buddenbrook")))
-                        .addItem(answer("begleitperson.kontaktdaten.vorname", new StringType("Antonie")))
-                        .addItem(answer("begleitperson.kontaktdaten.geburtsdatum", new DateType("1827-08-06")))
-                        .addItem(answer("begleitperson.kontaktdaten.telefon", new StringType("(0451) 122-41")))
-                        .addItem(answer("begleitperson.kontaktdaten.plz-ort", new StringType("23552 Lübeck")))
-                        .addItem(answer("begleitperson.kontaktdaten.strasse-hausnummer", new StringType("Mengstraße 4"))))
-                .addItem(answer("begleitperson.beschwerden", new BooleanType(false)))
-                .addItem(answer("begleitperson.covid-kontakt", new BooleanType(false)))
-                .addItem(answer("begleitperson.quarantaene", new BooleanType(false)))
-                .addItem(reise);
-    }
-
-    private static QuestionnaireResponseItemComponent kind() {
-        QuestionnaireResponseItemComponent beschwerden = answer("kind.beschwerden", new BooleanType(true));
-        beschwerden.getAnswerFirstRep()
-                .addItem(answer("kind.beschwerden.symptome",
-                        new Coding(SNOMED, "50219008", "Heiserkeit"),
-                        new Coding(SNOMED, "386661006", "Fieber"),
-                        new Coding(SNOMED, "21522001", "Bauchschmerz")))
-                .addItem(answer("kind.beschwerden.seit", new StringType("Seit ihrem Geburtstag")));
-
-        return answer("kind")
-                .addItem(answer("kind.identifikation")
-                        .addItem(answer("kind.identifikation.nachname", new StringType("Grünlich")))
-                        .addItem(answer("kind.identifikation.vorname", new StringType("Erika")))
-                        .addItem(answer("kind.identifikation.geburtsdatum", new DateType("1846-10-01"))))
-                .addItem(beschwerden)
-                .addItem(answer("kind.covid-kontakt", new BooleanType(true)))
-                .addItem(answer("kind.quarantaene", new BooleanType(true)))
-                .addItem(answer("kind.reise", new BooleanType(false)));
-    }
-
-    private static QuestionnaireResponseItemComponent unterschrift() {
-        return answer("unterschrift")
-                .addItem(answer("unterschrift.ort-datum", new StringType("Lübeck, 16.11.1852")))
-                .addItem(answer("unterschrift.bestaetigung", new BooleanType(true)));
-    }
-
-    /** Antwort-Item mit beliebig vielen Antworten; ohne Werte eine Gruppe. */
-    private static QuestionnaireResponseItemComponent answer(String linkId, DataType... values) {
-        QuestionnaireResponseItemComponent item = new QuestionnaireResponseItemComponent().setLinkId(linkId);
-        for (DataType value : values) {
-            item.addAnswer().setValue(value);
-        }
-        return item;
     }
 
     private static String idOf(String reference) {

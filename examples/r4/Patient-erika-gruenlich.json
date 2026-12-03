@@ -1,0 +1,10 @@
+{
+  "resourceType": "Patient",
+  "id": "erika-gruenlich",
+  "name": [ {
+    "family": "Grünlich",
+    "given": [ "Erika" ]
+  } ],
+  "gender": "female",
+  "birthDate": "1846-10-01"
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COVID-19 screening questionnaire for children – FHIR R5 demo</title>
+  <meta name="description" content="The UKSH children's SARS-CoV-2 screening form as an HL7 FHIR R5 Questionnaire, rendered live with LHC-Forms.">
+  <link rel="stylesheet" href="https://lhcforms-static.nlm.nih.gov/lforms-versions/44.3.1/webcomponent/styles.css" integrity="sha384-5Sr6Po7Bd3KnvvLHJPsfvWu50+WPnbmMO1Hcj9gcPvKw62wKHEEsTn8uBHErzbjj" crossorigin="anonymous">
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; background: #f5f7fa; }
+    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+    header { padding-top: 2rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+    p { line-height: 1.5; margin: .5rem 0; }
+    a { color: #0b5cad; }
+    .modes { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 .75rem; }
+    .modes button { font: inherit; padding: .5rem 1rem; border: 1px solid #9aa5b1; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+    .modes button[aria-pressed="true"] { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+    .modes button:focus-visible { outline: 3px solid #f7c948; outline-offset: 2px; }
+    #explanation { min-height: 3em; color: #52606d; }
+    #form { background: #fff; border: 1px solid #d9e2ec; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+    #status { color: #ab091e; }
+    footer { padding-bottom: 2rem; font-size: .875rem; color: #52606d; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>COVID-19 screening questionnaire for children</h1>
+  <p>The UKSH paper form <em>Kinder-Fragebogen zur Erfassung des Risikos der Infektion mit SARS CoV-2</em>, modelled as an
+    HL7 FHIR R5 Questionnaire in Java with HAPI FHIR and rendered here, live in the browser, by
+    <a href="https://lhncbc.github.io/lforms/">LHC-Forms</a>.
+    Source code and modelling notes: <a href="https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire">GitHub</a>.</p>
+  <div class="modes" role="group" aria-label="What to show">
+    <button type="button" data-mode="response" aria-pressed="true">Completed example</button>
+    <button type="button" data-mode="prefill" aria-pressed="false">Pre-filled from FHIR (SDC)</button>
+    <button type="button" data-mode="blank" aria-pressed="false">Blank form</button>
+  </div>
+  <p id="explanation" aria-live="polite"></p>
+</header>
+<main>
+  <div id="form" lang="de"></div>
+  <p id="status" role="alert"></p>
+</main>
+<footer>
+  <p>The form is in German, like the original. All personal data is fictional: Erika Grünlich and her mother Antonie are characters
+    from Thomas Mann's novel <em>Buddenbrooks</em>. Form content from the UKSH patient form, version 001/07.2020. A student
+    project, not affiliated with UKSH.</p>
+</footer>
+
+<script src="https://lhcforms-static.nlm.nih.gov/lforms-versions/44.3.1/webcomponent/assets/lib/zone.min.js" integrity="sha384-x1L9NEPdgtL5/HWo4R3WXWx0j/taTHe/Xb6ZBFqp4V++ziQE3ioTFEMYv417Lbuw" crossorigin="anonymous"></script>
+<script src="https://lhcforms-static.nlm.nih.gov/lforms-versions/44.3.1/webcomponent/lhc-forms.js" integrity="sha384-+yNwGKVU74k+cjzQdv9cHXcBsGnJ2d0y4SfFEFpXh/+6At5VNWbt76C4Gq2IUo63" crossorigin="anonymous"></script>
+<script src="https://lhcforms-static.nlm.nih.gov/lforms-versions/44.3.1/fhir/R5/lformsFHIR.min.js" integrity="sha384-LN84leZ/Qy8Na0EtCgVag8i9sAvGHUv7TfmQ2tbJlLP2HWkieSypTeLfitk94RrL" crossorigin="anonymous"></script>
+<script src="demo-data.js"></script>
+<script>
+  const explanations = {
+    response: "Erika's form as her mother Antonie filled it in: the QuestionnaireResponse of the example case. "
+      + "Her symptoms and her contact with a confirmed case are also extracted as Observations.",
+    prefill: "A new form for Erika. Names, birth dates, phone and address come from the Patient and RelatedPerson resources, "
+      + "through SDC launch context (%patient, %user) and initialExpression.",
+    blank: "The empty questionnaire. Answering yes opens the follow-up questions (enableWhen); "
+      + "symptoms and travel destinations are chosen from the bound ValueSets."
+  };
+
+  // LHC-Forms evaluates initialExpression whenever it has the launch context, so the other modes drop the SDC prefill
+  function withoutPrefill(element) {
+    element.extension = (element.extension || []).filter(e => !/launchContext|initialExpression/.test(e.url));
+    if (!element.extension.length) delete element.extension;
+    (element.item || []).forEach(withoutPrefill);
+    return element;
+  }
+
+  function show(mode) {
+    document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    document.getElementById("explanation").textContent = explanations[mode];
+    document.getElementById("status").textContent = "";
+    const container = document.getElementById("form");
+    container.replaceChildren();
+    const prefill = mode === "prefill";
+    const fail = error => document.getElementById("status").textContent = "The form could not be rendered: " + error;
+    try {
+      const questionnaire = structuredClone(DEMO.questionnaire);
+      LForms.Util.setFHIRContext(undefined, prefill ? {patient: DEMO.patient, user: DEMO.user} : {});
+      LForms.Util.addFormToPage(prefill ? questionnaire : withoutPrefill(questionnaire), container, {
+        fhirVersion: "R5",
+        prepopulate: prefill,
+        questionnaireResponse: mode === "response" ? DEMO.response : undefined
+      }).catch(fail);
+    } catch (error) {
+      fail(error);  // e.g. LHC-Forms did not load
+    }
+  }
+
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => show(b.dataset.mode)));
+  show("response");
+</script>
+</body>
+</html>

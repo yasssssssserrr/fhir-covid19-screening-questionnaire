@@ -1,0 +1,164 @@
+{
+  "resourceType": "QuestionnaireResponse",
+  "id": "covid19-screening-erika-gruenlich",
+  "questionnaire": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/Questionnaire/covid19-screening-kinder|2.1.0",
+  "status": "completed",
+  "subject": {
+    "reference": "Patient/erika-gruenlich"
+  },
+  "authored": "1852-11-16T10:00:00Z",
+  "author": {
+    "reference": "RelatedPerson/antonie-gruenlich"
+  },
+  "source": {
+    "reference": "RelatedPerson/antonie-gruenlich"
+  },
+  "item": [ {
+    "linkId": "begleitperson",
+    "item": [ {
+      "linkId": "begleitperson.kontaktdaten",
+      "item": [ {
+        "linkId": "begleitperson.kontaktdaten.nachname",
+        "answer": [ {
+          "valueString": "Grünlich"
+        } ]
+      }, {
+        "linkId": "begleitperson.kontaktdaten.vorname",
+        "answer": [ {
+          "valueString": "Antonie"
+        } ]
+      }, {
+        "linkId": "begleitperson.kontaktdaten.geburtsdatum",
+        "answer": [ {
+          "valueDate": "1827-08-06"
+        } ]
+      }, {
+        "linkId": "begleitperson.kontaktdaten.telefon",
+        "answer": [ {
+          "valueString": "(0451) 122-41"
+        } ]
+      }, {
+        "linkId": "begleitperson.kontaktdaten.plz-ort",
+        "answer": [ {
+          "valueString": "23552 Lübeck"
+        } ]
+      }, {
+        "linkId": "begleitperson.kontaktdaten.strasse-hausnummer",
+        "answer": [ {
+          "valueString": "Mengstraße 4"
+        } ]
+      } ]
+    }, {
+      "linkId": "begleitperson.beschwerden",
+      "answer": [ {
+        "valueBoolean": false
+      } ]
+    }, {
+      "linkId": "begleitperson.covid-kontakt",
+      "answer": [ {
+        "valueBoolean": false
+      } ]
+    }, {
+      "linkId": "begleitperson.quarantaene",
+      "answer": [ {
+        "valueBoolean": false
+      } ]
+    }, {
+      "linkId": "begleitperson.reise",
+      "answer": [ {
+        "valueBoolean": true,
+        "item": [ {
+          "linkId": "begleitperson.reise.ziel",
+          "answer": [ {
+            "valueCoding": {
+              "system": "urn:iso:std:iso:3166:-2",
+              "code": "DE-MV",
+              "display": "Mecklenburg-Vorpommern"
+            }
+          } ]
+        } ]
+      } ]
+    } ]
+  }, {
+    "linkId": "kind",
+    "item": [ {
+      "linkId": "kind.identifikation",
+      "item": [ {
+        "linkId": "kind.identifikation.nachname",
+        "answer": [ {
+          "valueString": "Grünlich"
+        } ]
+      }, {
+        "linkId": "kind.identifikation.vorname",
+        "answer": [ {
+          "valueString": "Erika"
+        } ]
+      }, {
+        "linkId": "kind.identifikation.geburtsdatum",
+        "answer": [ {
+          "valueDate": "1846-10-01"
+        } ]
+      } ]
+    }, {
+      "linkId": "kind.beschwerden",
+      "answer": [ {
+        "valueBoolean": true,
+        "item": [ {
+          "linkId": "kind.beschwerden.symptome",
+          "answer": [ {
+            "valueCoding": {
+              "system": "http://snomed.info/sct",
+              "code": "50219008",
+              "display": "Heiserkeit"
+            }
+          }, {
+            "valueCoding": {
+              "system": "http://snomed.info/sct",
+              "code": "386661006",
+              "display": "Fieber"
+            }
+          }, {
+            "valueCoding": {
+              "system": "http://snomed.info/sct",
+              "code": "21522001",
+              "display": "Bauchschmerz"
+            }
+          } ]
+        }, {
+          "linkId": "kind.beschwerden.seit",
+          "answer": [ {
+            "valueString": "Seit ihrem Geburtstag"
+          } ]
+        } ]
+      } ]
+    }, {
+      "linkId": "kind.covid-kontakt",
+      "answer": [ {
+        "valueBoolean": true
+      } ]
+    }, {
+      "linkId": "kind.quarantaene",
+      "answer": [ {
+        "valueBoolean": true
+      } ]
+    }, {
+      "linkId": "kind.reise",
+      "answer": [ {
+        "valueBoolean": false
+      } ]
+    } ]
+  }, {
+    "linkId": "unterschrift",
+    "item": [ {
+      "linkId": "unterschrift.ort-datum",
+      "answer": [ {
+        "valueString": "Lübeck, 16.11.1852"
+      } ]
+    }, {
+      "linkId": "unterschrift.bestaetigung",
+      "answer": [ {
+        "valueBoolean": true
+      } ]
+    } ]
+  } ]
+}

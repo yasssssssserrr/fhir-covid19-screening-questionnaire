@@ -1,0 +1,69 @@
+{
+  "resourceType": "ValueSet",
+  "id": "reiseziele",
+  "language": "de-DE",
+  "url": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/reiseziele",
+  "version": "2.1.0",
+  "name": "Reiseziele",
+  "title": "Reiseziele (Länder und Bundesländer)",
+  "status": "active",
+  "date": "2026-12-03",
+  "publisher": "Gruppe C, MedDatInt WS 2025/26",
+  "description": "Alle Länder nach ISO 3166-1 (Alpha-2) und alle deutschen Bundesländer nach ISO 3166-2:DE.",
+  "compose": {
+    "include": [ {
+      "valueSet": [ "http://hl7.org/fhir/ValueSet/iso3166-1-2" ]
+    }, {
+      "system": "urn:iso:std:iso:3166:-2",
+      "concept": [ {
+        "code": "DE-BW",
+        "display": "Baden-Württemberg"
+      }, {
+        "code": "DE-BY",
+        "display": "Bayern"
+      }, {
+        "code": "DE-BE",
+        "display": "Berlin"
+      }, {
+        "code": "DE-BB",
+        "display": "Brandenburg"
+      }, {
+        "code": "DE-HB",
+        "display": "Bremen"
+      }, {
+        "code": "DE-HH",
+        "display": "Hamburg"
+      }, {
+        "code": "DE-HE",
+        "display": "Hessen"
+      }, {
+        "code": "DE-MV",
+        "display": "Mecklenburg-Vorpommern"
+      }, {
+        "code": "DE-NI",
+        "display": "Niedersachsen"
+      }, {
+        "code": "DE-NW",
+        "display": "Nordrhein-Westfalen"
+      }, {
+        "code": "DE-RP",
+        "display": "Rheinland-Pfalz"
+      }, {
+        "code": "DE-SL",
+        "display": "Saarland"
+      }, {
+        "code": "DE-SN",
+        "display": "Sachsen"
+      }, {
+        "code": "DE-ST",
+        "display": "Sachsen-Anhalt"
+      }, {
+        "code": "DE-SH",
+        "display": "Schleswig-Holstein"
+      }, {
+        "code": "DE-TH",
+        "display": "Thüringen"
+      } ]
+    } ]
+  }
+}

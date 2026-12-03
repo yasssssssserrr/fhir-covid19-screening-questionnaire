@@ -1,0 +1,49 @@
+{
+  "resourceType": "ValueSet",
+  "id": "covid19-symptome-erwachsene",
+  "language": "de-DE",
+  "url": "https://github.com/yasssssssserrr/fhir-covid19-screening-questionnaire/ValueSet/covid19-symptome-erwachsene",
+  "version": "2.1.0",
+  "name": "COVID19SymptomeErwachsene",
+  "title": "COVID-19-Symptome Erwachsene",
+  "status": "active",
+  "date": "2026-12-03",
+  "publisher": "Gruppe C, MedDatInt WS 2025/26",
+  "description": "Beschwerden, die bei der Begleitperson abgefragt werden (SNOMED CT).",
+  "compose": {
+    "include": [ {
+      "system": "http://snomed.info/sct",
+      "concept": [ {
+        "code": "49727002",
+        "display": "Husten"
+      }, {
+        "code": "50219008",
+        "display": "Heiserkeit"
+      }, {
+        "code": "68962001",
+        "display": "Gliederschmerz"
+      }, {
+        "code": "25064002",
+        "display": "Kopfschmerz"
+      }, {
+        "code": "386661006",
+        "display": "Fieber"
+      }, {
+        "code": "267036007",
+        "display": "Luftnot"
+      }, {
+        "code": "62315008",
+        "display": "Durchfall"
+      }, {
+        "code": "44169009",
+        "display": "Geruchs-/Geschmacksstörungen"
+      }, {
+        "code": "16932000",
+        "display": "Übelkeit/Erbrechen"
+      }, {
+        "code": "40917007",
+        "display": "Verwirrtheit"
+      } ]
+    } ]
+  }
+}
