@@ -36,7 +36,10 @@
         "display": "Durchfall"
       }, {
         "code": "44169009",
-        "display": "Geruchs-/Geschmacksstörungen"
+        "display": "Geruchsverlust"
+      }, {
+        "code": "36955009",
+        "display": "Geschmacksverlust"
       }, {
         "code": "16932000",
         "display": "Übelkeit/Erbrechen"

@@ -17,11 +17,14 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.DataType;
+import org.hl7.fhir.r5.model.HumanName.NameUse;
 import org.hl7.fhir.r5.model.Observation;
+import org.hl7.fhir.r5.model.Patient;
 import org.hl7.fhir.r5.model.Questionnaire;
 import org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemComponent;
 import org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemType;
 import org.hl7.fhir.r5.model.QuestionnaireResponse;
+import org.hl7.fhir.r5.model.RelatedPerson;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -116,6 +119,53 @@ class Covid19ScreeningQuestionnaireTest {
     }
 
     @Test
+    void prefillsFromRecordsThatLeaveFieldsOut() {
+        Patient child = new Patient();
+        child.addName().setUse(NameUse.NICKNAME).addGiven("Rika");
+        child.addName().setUse(NameUse.OFFICIAL).setFamily("Grünlich").addGiven("Erika");
+        RelatedPerson parent = new RelatedPerson();
+        parent.addName().setUse(NameUse.MAIDEN).setFamily("Buddenbrook").addGiven("Antonie");
+        parent.addName().setFamily("Grünlich").addGiven("Antonie");
+        parent.addAddress().setCity("Lübeck");
+
+        Map<String, List<DataType>> prefilled = Sdc.populate(questionnaire, Map.of("patient", child, "user", parent));
+        assertEquals("Grünlich", prefilled.get("kind.identifikation.nachname").get(0).primitiveValue());
+        assertEquals("Erika", prefilled.get("kind.identifikation.vorname").get(0).primitiveValue());
+        assertEquals("Grünlich", prefilled.get("begleitperson.kontaktdaten.nachname").get(0).primitiveValue());
+        assertEquals("Lübeck", prefilled.get("begleitperson.kontaktdaten.plz-ort").get(0).primitiveValue());
+
+        parent.getAddressFirstRep().setCity(null).setPostalCode("23552");
+        assertEquals("23552", Sdc.populate(questionnaire, Map.of("user", parent))
+                .get("begleitperson.kontaktdaten.plz-ort").get(0).primitiveValue());
+        parent.getAddress().clear();
+        assertFalse(Sdc.populate(questionnaire, Map.of("user", parent)).containsKey("begleitperson.kontaktdaten.plz-ort"));
+    }
+
+    @Test
+    void prefillPrefersTheOfficialNameWhereverItIsListed() {
+        Patient child = new Patient();
+        child.addName().setFamily("Other").addGiven("Rika");
+        child.addName().setUse(NameUse.OFFICIAL).setFamily("Grünlich").addGiven("Erika");
+        RelatedPerson parent = new RelatedPerson();
+        parent.addName().setUse(NameUse.USUAL).setFamily("Other").addGiven("Toni");
+        parent.addName().setUse(NameUse.OFFICIAL).setFamily("Grünlich").addGiven("Antonie");
+
+        Map<String, List<DataType>> prefilled = Sdc.populate(questionnaire, Map.of("patient", child, "user", parent));
+        assertEquals("Erika", prefilled.get("kind.identifikation.vorname").get(0).primitiveValue());
+        assertEquals("Grünlich", prefilled.get("kind.identifikation.nachname").get(0).primitiveValue());
+        assertEquals("Antonie", prefilled.get("begleitperson.kontaktdaten.vorname").get(0).primitiveValue());
+        assertEquals("Grünlich", prefilled.get("begleitperson.kontaktdaten.nachname").get(0).primitiveValue());
+    }
+
+    /** 44169009 means loss of smell only, so loss of taste needs its own concept. */
+    @Test
+    void smellAndTasteAreSeparateSymptoms() {
+        List<String> adult = Covid19ScreeningQuestionnaire.createValueSets().get(0).getCompose()
+                .getIncludeFirstRep().getConcept().stream().map(c -> c.getCode()).toList();
+        assertTrue(adult.containsAll(List.of("44169009", "36955009")), adult.toString());
+    }
+
+    @Test
     void extractsOneObservationPerAnswerAboutTheChild() {
         List<Observation> observations = Covid19ScreeningQuestionnaire.allResources().stream()
                 .filter(Observation.class::isInstance).map(Observation.class::cast).toList();
@@ -137,13 +187,13 @@ class Covid19ScreeningQuestionnaireTest {
     @Test
     void allResourcesAreValidFhirR5() {
         FhirValidator validator = validatorR5();
-        Covid19ScreeningQuestionnaire.allResources().forEach(r -> assertTrue(errors(validator, r).isEmpty(), fileName(r) + ": " + errors(validator, r)));
+        Covid19ScreeningQuestionnaire.allResources().forEach(r -> assertTrue(errors(validator, r).isEmpty(), () -> fileName(r) + ": " + errors(validator, r)));
     }
 
     @Test
     void allResourcesAreValidFhirR4() {
         FhirValidator validator = validatorR4();
-        Covid19ScreeningQuestionnaire.allResourcesR4().forEach(r -> assertTrue(errors(validator, r).isEmpty(), fileName(r) + ": " + errors(validator, r)));
+        Covid19ScreeningQuestionnaire.allResourcesR4().forEach(r -> assertTrue(errors(validator, r).isEmpty(), () -> fileName(r) + ": " + errors(validator, r)));
     }
 
     /** Guards the two tests above: without the questionnaire, the validator would skip checking the response silently. */
@@ -166,12 +216,13 @@ class Covid19ScreeningQuestionnaireTest {
         Covid19ScreeningQuestionnaire.allResourcesR4().forEach(r -> expected.put(EXAMPLES.resolve("r4").resolve(fileName(r)), json(R4, r)));
 
         if (Boolean.getBoolean("updateExamples")) {
+            String demoData = DemoPage.script(); // build everything before deleting anything
             try (Stream<Path> old = Files.walk(EXAMPLES)) {
                 for (Path file : old.filter(f -> f.toString().endsWith(".json")).toList()) {
                     Files.delete(file);
                 }
             }
-            expected.put(DemoPage.DATA, DemoPage.script());
+            expected.put(DemoPage.DATA, demoData);
             for (Map.Entry<Path, String> file : expected.entrySet()) {
                 Files.createDirectories(file.getKey().getParent());
                 Files.writeString(file.getKey(), file.getValue());

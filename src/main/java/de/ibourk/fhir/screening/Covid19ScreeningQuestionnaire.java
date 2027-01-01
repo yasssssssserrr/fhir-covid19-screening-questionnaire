@@ -58,13 +58,19 @@ public final class Covid19ScreeningQuestionnaire {
     private static final String LAST_CHANGED = "2026-12-03";
     private static final String UKSH_FORM = "https://www.uksh.de/uksh_media/Corona/Patientenfragebogen_zur_Erfassung_des_Risikos_der_Infektion_mit_SARS_CoV_2_vor_station%C3%A4rer_Aufnahme_oder_ambulanten_Besuchen_am_UKSH_20210126-p-526218.docx";
 
+    // The official name if there is one, else a usual or unlabelled one ("use" is optional); never a maiden name or nickname
+    private static String bestName(String person) {
+        String official = person + ".name.where(use = 'official')";
+        return "iif(" + official + ".exists(), " + official + ", " + person + ".name.where(use.empty() or use = 'usual')).first()";
+    }
+
     private static final String[][] SYMPTOME_ALLE = {
             {"49727002", "Husten"}, {"50219008", "Heiserkeit"}, {"68962001", "Gliederschmerz"},
             {"25064002", "Kopfschmerz"}, {"386661006", "Fieber"}, {"267036007", "Luftnot"}};
     private static final String[][] SYMPTOME_NUR_KIND = {
             {"21522001", "Bauchschmerz"}, {"62315008", "Durchfall"}, {"16932000", "Übelkeit/Erbrechen"}};
     private static final String[][] SYMPTOME_NUR_ERWACHSENE = {
-            {"62315008", "Durchfall"}, {"44169009", "Geruchs-/Geschmacksstörungen"},
+            {"62315008", "Durchfall"}, {"44169009", "Geruchsverlust"}, {"36955009", "Geschmacksverlust"},
             {"16932000", "Übelkeit/Erbrechen"}, {"40917007", "Verwirrtheit"}};
     private static final String[][] BUNDESLAENDER = {
             {"DE-BW", "Baden-Württemberg"}, {"DE-BY", "Bayern"}, {"DE-BE", "Berlin"},
@@ -196,14 +202,14 @@ public final class Covid19ScreeningQuestionnaire {
         String g = "begleitperson.kontaktdaten";
         return item(g, "Kontaktdaten Begleitperson", GROUP, true)
                 .addItem(prefill(item(g + ".nachname", "Name", STRING, true),
-                        "%user.name.where(use = 'official').family.first()"))
+                        bestName("%user") + ".family"))
                 .addItem(prefill(item(g + ".vorname", "Vorname", STRING, true),
-                        "%user.name.where(use = 'official').given.first()"))
+                        bestName("%user") + ".given.first()"))
                 .addItem(prefill(item(g + ".geburtsdatum", "Geburtsdatum", DATE, true), "%user.birthDate"))
                 .addItem(prefill(item(g + ".telefon", "Telefonnummer", STRING, true),
                         "%user.telecom.where(system = 'phone').value.first()"))
                 .addItem(prefill(item(g + ".plz-ort", "PLZ/Ort", STRING, true),
-                        "%user.address.first().postalCode + ' ' + %user.address.first().city"))
+                        "(%user.address.first().postalCode | %user.address.first().city).join(' ').where($this != '')"))
                 .addItem(prefill(item(g + ".strasse-hausnummer", "Straße/Hausnummer", STRING, true),
                         "%user.address.first().line.first()"));
     }
@@ -211,8 +217,8 @@ public final class Covid19ScreeningQuestionnaire {
     private static QuestionnaireItemComponent identifikationKind() {
         String g = "kind.identifikation";
         return item(g, "Identifikation Kind", GROUP, true)
-                .addItem(prefill(item(g + ".nachname", "Name", STRING, true), "%patient.name.first().family"))
-                .addItem(prefill(item(g + ".vorname", "Vorname", STRING, true), "%patient.name.first().given.first()"))
+                .addItem(prefill(item(g + ".nachname", "Name", STRING, true), bestName("%patient") + ".family"))
+                .addItem(prefill(item(g + ".vorname", "Vorname", STRING, true), bestName("%patient") + ".given.first()"))
                 .addItem(prefill(item(g + ".geburtsdatum", "Geburtsdatum", DATE, true), "%patient.birthDate"));
     }
 

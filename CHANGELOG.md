@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Pre-fill takes the official name, else a usual or unlabelled one, and never a nickname or maiden name.
+- A missing postcode or town no longer empties the PLZ/Ort field.
+- Loss of smell (SNOMED `44169009`) and loss of taste (`36955009`) are two symptoms.
+- The demo shows dates year first (`1827/08/06`) instead of month/day/year.
+
+### Changed
+
+- The HAPI FHIR server image is pinned to `v9.0.0-1` instead of `latest`.
+- The local server from `docker compose` listens on this computer only.
+
 ## [2.1.0] – 2026-12-03
 
 ### Added

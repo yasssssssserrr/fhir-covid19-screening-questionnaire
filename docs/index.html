@@ -62,7 +62,16 @@
 </footer>
 
 <script src="https://lhcforms-static.nlm.nih.gov/lforms-versions/44.3.1/webcomponent/assets/lib/zone.min.js" integrity="sha384-x1L9NEPdgtL5/HWo4R3WXWx0j/taTHe/Xb6ZBFqp4V++ziQE3ioTFEMYv417Lbuw" crossorigin="anonymous"></script>
+<script>
+  // LHC-Forms has no date format option and ships US dates only, so its language pack is changed while it loads.
+  // Year first, not dd.MM.yyyy: typed dates are read with new Date(), which rejects day-first text.
+  const parseJson = JSON.parse;
+  JSON.parse = (text, reviver) => parseJson(String(text)
+    .replace('"dateFormat":"MM/dd/yyyy"', '"dateFormat":"yyyy/MM/dd"')
+    .replace('"placeholderDate":"MM/DD/YYYY"', '"placeholderDate":"JJJJ/MM/TT"'), reviver);
+</script>
 <script src="https://lhcforms-static.nlm.nih.gov/lforms-versions/44.3.1/webcomponent/lhc-forms.js" integrity="sha384-+yNwGKVU74k+cjzQdv9cHXcBsGnJ2d0y4SfFEFpXh/+6At5VNWbt76C4Gq2IUo63" crossorigin="anonymous"></script>
+<script>JSON.parse = parseJson;</script>
 <script src="https://lhcforms-static.nlm.nih.gov/lforms-versions/44.3.1/fhir/R5/lformsFHIR.min.js" integrity="sha384-LN84leZ/Qy8Na0EtCgVag8i9sAvGHUv7TfmQ2tbJlLP2HWkieSypTeLfitk94RrL" crossorigin="anonymous"></script>
 <script src="demo-data.js"></script>
 <script>

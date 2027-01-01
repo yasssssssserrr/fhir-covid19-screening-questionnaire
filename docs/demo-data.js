@@ -42,7 +42,10 @@ const DEMO = {
           "display": "Durchfall"
         }, {
           "code": "44169009",
-          "display": "Geruchs-/Geschmacksstörungen"
+          "display": "Geruchsverlust"
+        }, {
+          "code": "36955009",
+          "display": "Geschmacksverlust"
         }, {
           "code": "16932000",
           "display": "Übelkeit/Erbrechen"
@@ -85,7 +88,11 @@ const DEMO = {
       }, {
         "system": "http://snomed.info/sct",
         "code": "44169009",
-        "display": "Geruchs-/Geschmacksstörungen"
+        "display": "Geruchsverlust"
+      }, {
+        "system": "http://snomed.info/sct",
+        "code": "36955009",
+        "display": "Geschmacksverlust"
       }, {
         "system": "http://snomed.info/sct",
         "code": "16932000",
@@ -1376,7 +1383,7 @@ const DEMO = {
           "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
           "valueExpression": {
             "language": "text/fhirpath",
-            "expression": "%user.name.where(use = 'official').family.first()"
+            "expression": "iif(%user.name.where(use = 'official').exists(), %user.name.where(use = 'official'), %user.name.where(use.empty() or use = 'usual')).first().family"
           }
         } ],
         "linkId": "begleitperson.kontaktdaten.nachname",
@@ -1388,7 +1395,7 @@ const DEMO = {
           "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
           "valueExpression": {
             "language": "text/fhirpath",
-            "expression": "%user.name.where(use = 'official').given.first()"
+            "expression": "iif(%user.name.where(use = 'official').exists(), %user.name.where(use = 'official'), %user.name.where(use.empty() or use = 'usual')).first().given.first()"
           }
         } ],
         "linkId": "begleitperson.kontaktdaten.vorname",
@@ -1424,7 +1431,7 @@ const DEMO = {
           "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
           "valueExpression": {
             "language": "text/fhirpath",
-            "expression": "%user.address.first().postalCode + ' ' + %user.address.first().city"
+            "expression": "(%user.address.first().postalCode | %user.address.first().city).join(' ').where($this != '')"
           }
         } ],
         "linkId": "begleitperson.kontaktdaten.plz-ort",
@@ -1531,7 +1538,7 @@ const DEMO = {
           "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
           "valueExpression": {
             "language": "text/fhirpath",
-            "expression": "%patient.name.first().family"
+            "expression": "iif(%patient.name.where(use = 'official').exists(), %patient.name.where(use = 'official'), %patient.name.where(use.empty() or use = 'usual')).first().family"
           }
         } ],
         "linkId": "kind.identifikation.nachname",
@@ -1543,7 +1550,7 @@ const DEMO = {
           "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
           "valueExpression": {
             "language": "text/fhirpath",
-            "expression": "%patient.name.first().given.first()"
+            "expression": "iif(%patient.name.where(use = 'official').exists(), %patient.name.where(use = 'official'), %patient.name.where(use.empty() or use = 'usual')).first().given.first()"
           }
         } ],
         "linkId": "kind.identifikation.vorname",
